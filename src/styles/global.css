@@ -4,48 +4,61 @@
 @import "@fontsource-variable/jetbrains-mono/wght.css";
 
 /* ───────────────────────────────────────────────────────────────────────────
-   Three values and a seal.
-   Paper, ink, one flat grey — and a single vermilion mark, used once per page.
+   Paper, ink, and screen-tone.
+
+   Two values. Anything between them is a dot screen, never a flat grey surface.
+   Two gestures, both borrowed from a cutting mat: tone is how things arrive
+   (wipes, rules, progress), the cut is how things answer a hand (a headline
+   comes apart in strips, a bar of ink is laid over whatever is pointed at).
+   Nothing moves unless the reader moves it.
    ─────────────────────────────────────────────────────────────────────────── */
 
 :root {
-	--paper: #f3f3f1;
-	--ink: #0d0d0e;
-	--mid: #c3c3c5;
-	--seal: #e2432b;
+	--paper: #f2f1ec;
+	--ink: #0c0c0d;
 
 	--fg: var(--ink);
-	--fg-2: color-mix(in oklab, var(--ink) 62%, var(--paper));
-	--fg-3: color-mix(in oklab, var(--ink) 40%, var(--paper));
-	--line: color-mix(in oklab, var(--ink) 13%, transparent);
-	--line-strong: color-mix(in oklab, var(--ink) 28%, transparent);
+	--fg-2: color-mix(in oklab, var(--ink) 64%, var(--paper));
+	--fg-3: color-mix(in oklab, var(--ink) 42%, var(--paper));
+	--line: color-mix(in oklab, var(--ink) 14%, transparent);
+	--line-strong: color-mix(in oklab, var(--ink) 30%, transparent);
 	--tint: color-mix(in oklab, var(--ink) 5%, var(--paper));
-	--glass: color-mix(in srgb, var(--paper) 76%, transparent);
 
 	--font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "PingFang SC",
 		"Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
-	--font-serif: "Newsreader Variable", "Songti SC", "Noto Serif CJK SC",
-		"Source Han Serif SC", STSong, Georgia, serif;
+	--font-display: "Newsreader Variable", "Songti SC", "Noto Serif CJK SC",
+		"Source Han Serif SC", STSong, SimSun, Georgia, serif;
+	--font-serif: var(--font-display);
 	--font-mono: "JetBrains Mono Variable", "SF Mono", ui-monospace, Menlo, "PingFang SC",
 		monospace;
 
-	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-	--ease-in-out: cubic-bezier(0.7, 0, 0.2, 1);
+	--ease-out: cubic-bezier(0.2, 0.9, 0.2, 1);
+	--ease-in-out: cubic-bezier(0.65, 0, 0.25, 1);
 
-	--gutter: clamp(20px, 4vw, 56px);
-	--max: 1440px;
-	--nav-h: 44px;
-	--nav-top: 14px;
+	--gutter: clamp(20px, 5vw, 72px);
+	--max: 1320px;
+	--nav-h: 60px;
 
 	color-scheme: light;
 }
 
 :root[data-theme="dark"] {
 	--paper: #0c0c0d;
-	--ink: #eceae5;
-	--mid: #3a3a3e;
-	--seal: #ff5a3c;
+	--ink: #eceae3;
 	color-scheme: dark;
+}
+
+/* How far a wipe has travelled (0 to 1), and how large a blooming dot has grown. */
+@property --p {
+	syntax: "<number>";
+	inherits: false;
+	initial-value: 0;
+}
+
+@property --dot {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
 }
 
 *,
@@ -63,15 +76,15 @@ html {
 	-moz-osx-font-smoothing: grayscale;
 	-webkit-text-size-adjust: 100%;
 	text-rendering: optimizeLegibility;
-	scroll-padding-top: 96px;
+	scroll-padding-top: calc(var(--nav-h) + 28px);
 }
 
 body {
 	margin: 0;
 	min-height: 100svh;
-	font-size: 1.0625rem;
-	line-height: 1.47;
-	letter-spacing: -0.011em;
+	font-size: 1rem;
+	line-height: 1.5;
+	letter-spacing: -0.006em;
 	overflow-x: clip;
 }
 
@@ -87,6 +100,14 @@ dd,
 figure,
 blockquote {
 	margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+	font-weight: inherit;
+	font-size: inherit;
 }
 
 ul,
@@ -110,21 +131,19 @@ button {
 }
 
 img,
-canvas,
 svg {
 	display: block;
 	max-width: 100%;
 }
 
 ::selection {
-	background: var(--seal);
-	color: #fff;
+	background: var(--ink);
+	color: var(--paper);
 }
 
 :focus-visible {
-	outline: 2px solid var(--seal);
+	outline: 2px solid var(--fg);
 	outline-offset: 3px;
-	border-radius: 2px;
 }
 
 .sr-only {
@@ -138,11 +157,10 @@ svg {
 
 .skip {
 	position: fixed;
-	top: 12px;
-	left: 12px;
+	top: 10px;
+	left: 10px;
 	z-index: 100;
-	padding: 10px 16px;
-	border-radius: 980px;
+	padding: 10px 14px;
 	background: var(--ink);
 	color: var(--paper);
 	font-size: 0.875rem;
@@ -153,7 +171,7 @@ svg {
 	transform: none;
 }
 
-/* ── Primitives ─────────────────────────────────────────────────────────── */
+/* ── Type ───────────────────────────────────────────────────────────────── */
 
 .wrap {
 	width: 100%;
@@ -162,198 +180,216 @@ svg {
 	padding-inline: var(--gutter);
 }
 
-/* The machine's voice: small, mono, upper-case. */
-.label {
-	font-family: var(--font-mono);
-	font-size: 0.6875rem;
-	font-weight: 500;
-	line-height: 1.3;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+/* The large voice: a light serif, set tight. Chinese falls through to Songti. */
+.display {
+	font-family: var(--font-display);
+	font-weight: 340;
+	font-size: clamp(3rem, 9.6vw, 9.25rem);
+	line-height: 0.92;
+	letter-spacing: -0.035em;
+}
+
+.display em {
+	font-style: italic;
+	font-weight: 300;
+}
+
+/* The small voice: what something is, when it was, how many. */
+.note {
+	font-size: 0.8125rem;
+	line-height: 1.4;
+	letter-spacing: 0;
 	color: var(--fg-2);
+}
+
+.num {
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	letter-spacing: 0;
+	font-variant-numeric: tabular-nums;
 	font-feature-settings: "zero" 1;
 }
 
-/* The hand's voice. */
-.serif {
-	font-family: var(--font-serif);
-	font-style: italic;
-	font-weight: 400;
-	letter-spacing: -0.02em;
+/* ── Tone: one ramp of dots, solid at its tail ──────────────────────────────
+   `--p` says how far across its box the ink has come; the leading edge is always
+   the ramp. `--tone` scales the screen. Everything that wipes, wipes like this. */
+
+.band,
+.rule,
+.progress,
+.row::after,
+.inked::after {
+	--r: calc(240px * var(--tone, 1));
+	/* the solid part runs a little way under the head of the ramp, so no seam shows */
+	--x: calc(var(--p) * (100% + var(--r)) - var(--r) + 6px * var(--tone, 1));
+	-webkit-mask-image: linear-gradient(90deg, #000 var(--x), transparent var(--x)),
+		url("../assets/tone-ramp.svg");
+	mask-image: linear-gradient(90deg, #000 var(--x), transparent var(--x)),
+		url("../assets/tone-ramp.svg");
+	-webkit-mask-size:
+		100% 100%,
+		var(--r) calc(8px * var(--tone, 1));
+	mask-size:
+		100% 100%,
+		var(--r) calc(8px * var(--tone, 1));
+	-webkit-mask-repeat: no-repeat, repeat-y;
+	mask-repeat: no-repeat, repeat-y;
+	-webkit-mask-position:
+		0 0,
+		calc(var(--p) * 100% + (2 * var(--p) - 1) * var(--r)) 0;
+	mask-position:
+		0 0,
+		calc(var(--p) * 100% + (2 * var(--p) - 1) * var(--r)) 0;
 }
 
-/* Type that sits on the painting: always legible, whatever is under it.
-   Difference only shows against white, so the greys and rules turn to shares of white. */
-.blend {
-	--fg: #fff;
-	--fg-2: rgb(255 255 255 / 0.62);
-	--fg-3: rgb(255 255 255 / 0.4);
-	--line: rgb(255 255 255 / 0.13);
-	--line-strong: rgb(255 255 255 / 0.28);
-	color: #fff;
-	mix-blend-mode: difference;
+/* A rule between parts of a page: a little ink, then it runs out. */
+.rule {
+	--p: 0.34;
+	height: 8px;
+	background: var(--fg);
 }
 
-.seal {
-	display: inline-block;
-	width: 0.62em;
-	height: 0.62em;
-	background: var(--seal);
-	-webkit-mask: radial-gradient(circle at 60% 40%, transparent 0 26%, #000 29%);
-	mask: radial-gradient(circle at 60% 40%, transparent 0 26%, #000 29%);
+/* A bar of ink laid over whatever is pointed at. It is white and takes the
+   difference, so paper turns to ink and ink to paper exactly along its edge.
+   Whatever carries one paints its own paper first, so there is always
+   something underneath to take the difference from. */
+.row,
+.inked {
+	position: relative;
+	isolation: isolate;
+	background: var(--paper);
 }
 
-.pill {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.5em;
-	height: 44px;
-	padding: 0 22px;
-	border-radius: 980px;
-	background: var(--ink);
-	color: var(--paper);
-	font-size: 0.9375rem;
-	font-weight: 500;
-	letter-spacing: -0.01em;
-	transition: transform 0.5s var(--ease-out), background 0.3s;
-}
-
-.pill:hover {
-	transform: scale(1.03);
-}
-
-.pill:active {
-	transform: scale(0.98);
-}
-
-.pill.ghost {
-	background: transparent;
-	color: var(--fg);
-	box-shadow: inset 0 0 0 1px var(--line-strong);
-}
-
-.arrow-link {
-	display: inline-flex;
-	align-items: baseline;
-	gap: 0.35em;
-	font-weight: 500;
-	background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
-	transition: background-size 0.5s var(--ease-out);
-}
-
-.arrow-link:hover {
-	background-size: 100% 1px;
-}
-
-.arrow-link span {
-	transition: transform 0.5s var(--ease-out);
-}
-
-.arrow-link:hover span {
-	transform: translateX(4px);
-}
-
-/* ── The field: the live painting behind a page ─────────────────────────── */
-
-.field {
-	position: fixed;
+.row::after,
+.inked::after {
+	content: "";
+	position: absolute;
 	inset: 0;
-	z-index: -1;
-	width: 100vw;
-	height: 100lvh;
+	z-index: 1;
+	background: #fff;
+	mix-blend-mode: difference;
 	pointer-events: none;
+	transition: --p 0.55s var(--ease-in-out);
 }
 
-/* ── Nav: one piece of glass ────────────────────────────────────────────── */
+.row:hover::after,
+.row:focus-visible::after,
+.inked:hover::after,
+.inked:focus-visible::after {
+	--p: 1;
+	transition: --p 0.5s var(--ease-out);
+}
+
+/* ── Tape: a small block of the same ink that slides to what is current ──── */
+
+.taped {
+	position: relative;
+	isolation: isolate;
+	background: var(--paper);
+}
+
+.tape {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 1;
+	width: var(--tape-w, 0);
+	height: var(--tape-h, 0);
+	background: #fff;
+	mix-blend-mode: difference;
+	opacity: 0;
+	pointer-events: none;
+	transform: translate3d(var(--tape-x, 0), var(--tape-y, 0), 0);
+	transition:
+		transform 0.5s var(--ease-out),
+		width 0.5s var(--ease-out),
+		height 0.5s var(--ease-out),
+		opacity 0.2s;
+}
+
+.tape.is-on {
+	opacity: 1;
+}
+
+/* It lands where it is needed the first time, and only slides after that. */
+.tape.is-placing {
+	transition: none;
+}
+
+/* ── Nav ────────────────────────────────────────────────────────────────── */
 
 .nav {
 	position: fixed;
-	top: var(--nav-top);
+	top: 0;
 	left: 0;
 	right: 0;
 	z-index: 50;
-	display: flex;
-	justify-content: center;
-	padding-inline: 12px;
-	pointer-events: none;
-}
-
-.nav-pill {
-	pointer-events: auto;
 	view-transition-name: nav;
-	display: flex;
-	align-items: center;
-	gap: 4px;
-	height: var(--nav-h);
-	padding: 0 6px 0 16px;
-	border-radius: 980px;
-	background: var(--glass);
-	-webkit-backdrop-filter: blur(24px) saturate(1.7);
-	backdrop-filter: blur(24px) saturate(1.7);
-	box-shadow:
-		inset 0 0 0 1px var(--line),
-		0 10px 30px -12px color-mix(in srgb, var(--ink) 22%, transparent);
-	font-size: 0.8125rem;
-	letter-spacing: -0.005em;
+	background: var(--paper);
+	border-bottom: 1px solid var(--line);
 }
 
-.nav-brand {
+.nav-inner {
 	display: flex;
 	align-items: center;
-	gap: 9px;
-	padding-right: 12px;
-	font-weight: 600;
+	gap: 20px;
+	height: var(--nav-h);
+}
+
+.nav-name {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	margin-right: auto;
+	font-family: var(--font-display);
+	font-size: 1.1875rem;
+	font-weight: 460;
+	letter-spacing: -0.015em;
 	white-space: nowrap;
 }
 
+/* A square, cut once on the slant. The halves slip apart when it is pointed at. */
 .mark {
-	width: 15px;
-	height: 15px;
-	background: var(--ink);
-	-webkit-mask: radial-gradient(circle at 60% 40%, transparent 0 27%, #000 31%);
-	mask: radial-gradient(circle at 60% 40%, transparent 0 27%, #000 31%);
-	transition: transform 0.9s var(--ease-out);
+	position: relative;
+	width: 13px;
+	height: 13px;
 }
 
-.nav-brand:hover .mark {
-	transform: rotate(180deg);
+.mark::before,
+.mark::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: var(--fg);
+	transition: transform 0.5s var(--ease-out);
+}
+
+.mark::before {
+	clip-path: polygon(0 0, 100% 0, 100% 34%, 0 62%);
+}
+
+.mark::after {
+	clip-path: polygon(0 62%, 100% 34%, 100% 100%, 0 100%);
+	transform: translate3d(3px, 1px, 0);
+}
+
+.nav-name:hover .mark::before {
+	transform: translate3d(-2px, 0, 0);
+}
+
+.nav-name:hover .mark::after {
+	transform: translate3d(6px, 1px, 0);
 }
 
 .nav-links {
-	position: relative;
 	display: flex;
 	align-items: center;
+	font-size: 0.875rem;
 }
 
 .nav-links a {
-	position: relative;
-	z-index: 1;
 	display: block;
-	padding: 7px 13px;
-	border-radius: 980px;
-	color: var(--fg-2);
-	transition: color 0.3s;
-}
-
-.nav-links a:hover,
-.nav-links a[aria-current="page"] {
-	color: var(--fg);
-}
-
-.nav-indicator {
-	position: absolute;
-	top: 50%;
-	left: 0;
-	height: 30px;
-	width: 0;
-	border-radius: 980px;
-	background: color-mix(in oklab, var(--ink) 8%, transparent);
-	transform: translate3d(0, -50%, 0);
-	opacity: 0;
-	transition:
-		transform 0.6s var(--ease-out),
-		width 0.6s var(--ease-out),
-		opacity 0.3s;
+	padding: 6px 12px;
 }
 
 .theme-toggle {
@@ -361,470 +397,359 @@ svg {
 	place-items: center;
 	width: 32px;
 	height: 32px;
-	margin-left: 2px;
-	border-radius: 50%;
-	transition: background 0.3s;
+	margin-right: -8px;
 }
 
-.theme-toggle:hover {
-	background: color-mix(in oklab, var(--ink) 8%, transparent);
+/* Half ink, half tone: what the toggle swaps. */
+.theme-chip {
+	width: 14px;
+	height: 14px;
+	box-shadow: inset 0 0 0 1px var(--fg);
+	background:
+		linear-gradient(135deg, var(--fg) 50%, transparent 50%),
+		radial-gradient(circle, var(--fg) 0.9px, transparent 1.2px) 0 0 / 3.5px 3.5px;
+	transition: transform 0.5s var(--ease-out);
 }
 
-.theme-toggle svg {
-	width: 15px;
-	height: 15px;
-	transition: transform 0.8s var(--ease-out);
-}
-
-:root[data-theme="dark"] .theme-toggle svg {
-	transform: rotate(180deg);
+.theme-toggle:hover .theme-chip {
+	transform: rotate(90deg);
 }
 
 @media (max-width: 520px) {
-	.nav-brand span:last-child {
-		display: none;
-	}
-
-	.nav-pill {
-		padding-left: 14px;
+	.nav-inner {
+		gap: 8px;
 	}
 
 	.nav-links a {
-		padding-inline: 11px;
+		padding-inline: 9px;
 	}
 }
 
-/* ── Page furniture ─────────────────────────────────────────────────────── */
+/* ── The sheet ──────────────────────────────────────────────────────────────
+   Every page is ruled the same way: twelve columns, a margin of three and a
+   body of nine. A title may run the full width. Under it, what a thing is
+   called stands in the margin and the thing itself starts at the fourth
+   column, all the way down the page, on every page. */
 
 main {
 	display: block;
+	padding-top: var(--nav-h);
 }
 
 .page {
-	padding-top: clamp(120px, 17vh, 190px);
+	padding-top: clamp(48px, 8vw, 112px);
+}
+
+.page-head,
+.part {
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	column-gap: clamp(16px, 2vw, 28px);
 }
 
 .page-head {
-	display: grid;
-	gap: 28px;
-	padding-bottom: clamp(48px, 7vw, 96px);
+	row-gap: clamp(18px, 2.4vw, 32px);
 }
 
-.page-title {
-	font-size: clamp(3.25rem, 11vw, 10rem);
-	font-weight: 600;
-	line-height: 0.92;
-	letter-spacing: -0.05em;
+.page-head > * {
+	grid-column: 1 / -1;
+}
+
+/* What follows a page's title starts where the body starts. */
+.page-head > .page-sub {
+	grid-column: 4 / -1;
+	display: grid;
+	gap: clamp(18px, 2.2vw, 28px);
+	justify-items: start;
 }
 
 .page-lede {
 	max-width: 34ch;
-	font-size: clamp(1.25rem, 2.1vw, 1.75rem);
-	line-height: 1.2;
-	letter-spacing: -0.02em;
+	font-size: clamp(1.125rem, 1.7vw, 1.375rem);
+	line-height: 1.4;
+	letter-spacing: -0.012em;
 	color: var(--fg-2);
-	text-wrap: balance;
+	text-wrap: pretty;
 }
 
-.section {
-	padding-block: clamp(72px, 11vw, 168px);
+/* A part of a page: a rule of tone across the top, its name in the margin, itself in the body. */
+.part {
+	row-gap: clamp(18px, 2.4vw, 30px);
+	margin-top: clamp(56px, 8.4vw, 124px);
 }
 
-.section-head {
-	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: 24px;
-	padding-bottom: 20px;
-	border-bottom: 1px solid var(--line-strong);
+.part > .rule {
+	grid-column: 1 / -1;
 }
 
-.split {
-	display: grid;
-	grid-template-columns: repeat(12, minmax(0, 1fr));
-	column-gap: clamp(16px, 2vw, 28px);
-	row-gap: 28px;
-}
-
-.split > .split-label {
+.part-label {
 	grid-column: 1 / span 3;
+	position: sticky;
+	top: calc(var(--nav-h) + 24px);
+	align-self: start;
+	display: grid;
+	justify-items: start;
+	gap: 8px;
 }
 
-.split > .split-body {
+.part-body {
 	grid-column: 4 / -1;
+	min-width: 0;
+}
+
+.section-title {
+	font-family: var(--font-display);
+	font-size: clamp(1.5rem, 2.3vw, 2rem);
+	font-weight: 400;
+	line-height: 1.1;
+	letter-spacing: -0.02em;
+}
+
+.more {
+	margin: 2px -8px;
+	padding: 4px 8px;
+	font-size: 0.875rem;
+}
+
+/* Where a page sits: Writing / Series / … */
+.crumbs {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+
+.crumbs a {
+	margin: -3px -6px;
+	padding: 3px 6px;
+}
+
+/* Facts about a thing, side by side: when, how many, how long. */
+.meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px 44px;
+}
+
+.meta dd {
+	margin-top: 6px;
 }
 
 @media (max-width: 860px) {
-	.split > .split-label,
-	.split > .split-body {
+	.page-head > .page-sub,
+	.part-label,
+	.part-body {
 		grid-column: 1 / -1;
+	}
+
+	/* No margin to stand in: the name sits over the body, with its link beside it. */
+	.part-label {
+		position: static;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 6px 14px;
+	}
+
+	.part-label .more {
+		margin-left: auto;
 	}
 }
 
-/* ── Rows: the index ────────────────────────────────────────────────────── */
-
-.rows {
-	border-top: 1px solid var(--line-strong);
-}
+/* ── Rows: every list on the site ───────────────────────────────────────── */
 
 .row {
-	position: relative;
 	display: grid;
-	grid-template-columns: 3.5rem minmax(0, 1fr) 11rem 6.5rem;
+	grid-template-columns: 5rem minmax(0, 1fr) minmax(0, 8rem);
 	align-items: baseline;
-	column-gap: clamp(12px, 2vw, 28px);
-	padding: clamp(18px, 2.1vw, 28px) 0;
+	column-gap: clamp(12px, 1.8vw, 24px);
+	/* the bar of ink overhangs the column a little on both sides */
+	margin-inline: -14px;
+	padding: clamp(15px, 1.7vw, 21px) 14px;
 	border-bottom: 1px solid var(--line);
-	transition:
-		opacity 0.45s var(--ease-out),
-		padding 0.6s var(--ease-out);
 }
 
-.row-n,
-.row-series,
+.rows > .row:first-child {
+	border-top: 1px solid var(--line);
+}
+
+/* A row that leads nowhere yet is not pointed at: no ink for it. */
+div.row::after {
+	content: none;
+}
+
 .row-date {
-	font-family: var(--font-mono);
-	font-size: 0.6875rem;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
 	color: var(--fg-2);
-	font-feature-settings: "zero" 1;
-}
-
-.row-date {
-	text-align: right;
 }
 
 .row-title {
 	display: block;
-	font-size: clamp(1.25rem, 2.3vw, 2rem);
-	font-weight: 600;
-	line-height: 1.12;
-	letter-spacing: -0.03em;
-	text-wrap: balance;
+	font-family: var(--font-display);
+	font-size: clamp(1.25rem, 2vw, 1.625rem);
+	font-weight: 400;
+	line-height: 1.24;
+	letter-spacing: -0.018em;
+	text-wrap: pretty;
 }
 
 .row-desc {
 	display: block;
-	max-width: 62ch;
+	max-width: 60ch;
 	margin-top: 8px;
-	font-family: var(--font-serif);
-	font-size: 1rem;
-	line-height: 1.5;
+	font-size: 0.9375rem;
+	line-height: 1.6;
 	letter-spacing: 0;
 	color: var(--fg-2);
 }
 
-.row-flag {
-	margin-left: 0.7em;
-	padding: 3px 7px 2px;
-	border-radius: 980px;
-	box-shadow: inset 0 0 0 1px var(--line-strong);
-	font-family: var(--font-mono);
-	font-size: 0.625rem;
-	font-weight: 500;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	vertical-align: 0.35em;
+.row-aside {
+	text-align: right;
 	color: var(--fg-2);
 }
 
-@media (hover: hover) {
-	.rows:hover .row {
-		opacity: 0.32;
-	}
-
-	.rows:hover .row:hover {
-		opacity: 1;
-		padding-left: 14px;
-	}
+.row-flag {
+	margin-left: 0.8em;
+	padding: 2px 7px;
+	box-shadow: inset 0 0 0 1px var(--line-strong);
+	font-family: var(--font-sans);
+	font-size: 0.6875rem;
+	letter-spacing: 0.02em;
+	vertical-align: 0.3em;
+	color: var(--fg-2);
 }
 
-@media (max-width: 860px) {
+@media (max-width: 760px) {
 	.row {
-		grid-template-columns: 2.25rem minmax(0, 1fr);
+		grid-template-columns: minmax(0, 1fr) auto;
 		row-gap: 8px;
 	}
 
-	.row-series {
-		grid-column: 2;
+	.row > :nth-child(2) {
+		grid-column: 1 / -1;
 		grid-row: 2;
 	}
-
-	.row-date {
-		grid-column: 2;
-		grid-row: 3;
-		text-align: left;
-		color: var(--fg-3);
-	}
 }
 
-/* The painting that follows the cursor down the index. */
-.peek {
-	position: fixed;
-	top: 0;
-	left: 0;
-	z-index: 40;
-	width: clamp(200px, 19vw, 300px);
-	aspect-ratio: 1;
-	pointer-events: none;
-	overflow: hidden;
-	background: var(--tint);
-	opacity: 0;
-	scale: 0.86;
-	box-shadow: 0 30px 60px -20px color-mix(in srgb, #000 40%, transparent);
-	transition:
-		opacity 0.35s var(--ease-out),
-		scale 0.6s var(--ease-out);
-	will-change: transform;
-}
+/* ── Buttons ────────────────────────────────────────────────────────────── */
 
-.peek.is-on {
-	opacity: 1;
-	scale: 1;
-}
-
-.peek canvas {
-	width: 100%;
-	height: 100%;
-}
-
-@media (hover: none) {
-	.peek {
-		display: none;
-	}
-}
-
-/* ── Sheets: paintings on the page ──────────────────────────────────────── */
-
-.sheet {
-	position: relative;
-	overflow: hidden;
-	background: var(--tint);
-}
-
-.sheet canvas {
-	width: 100%;
-	height: 100%;
-	transition: transform 1.6s var(--ease-out);
-}
-
-/* The series hang in two columns with the painting's ribbon between them.
-   The second column starts lower and sits nearer, so it passes faster. */
-.hang {
-	display: grid;
-	grid-template-columns: repeat(12, minmax(0, 1fr));
-	column-gap: clamp(16px, 2vw, 28px);
-	padding-top: clamp(40px, 6vw, 88px);
-}
-
-.hang-col {
-	display: grid;
-	align-content: start;
-	gap: clamp(28px, 8vw, 128px);
-	grid-column: 1 / span 5;
-}
-
-.hang-col + .hang-col {
-	grid-column: 8 / span 5;
-	padding-top: clamp(72px, 21vw, 320px);
-}
-
-.tile {
-	position: relative;
-	display: block;
-	aspect-ratio: 1;
-	isolation: isolate;
-}
-
-.tile .sheet {
-	position: absolute;
-	inset: 0;
-}
-
-/* A hairline frame: these are sheets hung in front of the painting, not part of it. */
-.tile .sheet::after {
-	content: "";
-	position: absolute;
-	inset: 0;
-	box-shadow: inset 0 0 0 1px var(--line-strong);
-	pointer-events: none;
-}
-
-/* Taller than its frame: the painting drifts inside it as the frame passes. */
-.tile canvas {
-	position: absolute;
-	top: -8%;
-	left: 0;
-	height: 116%;
-}
-
-.tile:hover canvas {
-	transform: scale(1.045);
-}
-
-.tile-text {
-	position: absolute;
-	inset: auto 0 0 0;
-	display: flex;
-	align-items: flex-end;
-	justify-content: space-between;
-	gap: 16px;
-	padding: clamp(16px, 2vw, 28px);
-}
-
-.tile-name {
-	font-size: clamp(1.5rem, 2.8vw, 2.75rem);
-	font-weight: 600;
-	line-height: 1;
-	letter-spacing: -0.04em;
-}
-
-.tile-count {
-	font-family: var(--font-mono);
-	font-size: 0.6875rem;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	white-space: nowrap;
-}
-
-@media (max-width: 860px) {
-	.hang-col {
-		grid-column: 1 / span 6;
-		gap: clamp(16px, 5vw, 40px);
-	}
-
-	.hang-col + .hang-col {
-		grid-column: 7 / span 6;
-		padding-top: 24vw;
-	}
-
-	/* Too small to carry type: the name moves under the painting, onto paper of its own.
-	   (It can't take its colour from what is behind it here: the column it rides in is moving.) */
-	.tile {
-		aspect-ratio: auto;
-	}
-
-	.tile .sheet {
-		position: relative;
-		inset: auto;
-		aspect-ratio: 1;
-	}
-
-	.tile-text.blend {
-		position: static;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 6px;
-		padding: 10px 0 12px;
-		background: var(--paper);
-		color: var(--ink);
-		mix-blend-mode: normal;
-	}
-
-	.tile-text.blend .tile-count {
-		color: color-mix(in oklab, var(--ink) 62%, var(--paper));
-	}
-
-	.tile-name {
-		font-size: 1.125rem;
-		letter-spacing: -0.03em;
-	}
+.btn {
+	display: inline-flex;
+	align-items: center;
+	height: 44px;
+	padding: 0 20px;
+	box-shadow: inset 0 0 0 1px var(--fg);
+	font-size: 0.9375rem;
+	font-weight: 500;
 }
 
 /* ── Footer ─────────────────────────────────────────────────────────────── */
 
 .footer {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-	justify-content: flex-end;
-	gap: clamp(40px, 7vw, 96px);
-	padding-top: clamp(96px, 14vw, 200px);
+	margin-top: clamp(96px, 13vw, 184px);
 	padding-bottom: 28px;
 }
 
-.footer.is-tall {
-	min-height: 100svh;
-}
-
 .footer-mail {
-	align-self: flex-start;
-	padding-bottom: 0.06em;
-	font-size: clamp(1.5rem, 5vw, 5rem);
-	font-weight: 600;
+	display: block;
+	width: fit-content;
+	max-width: calc(100% + 28px);
+	margin: -10px -14px;
+	padding: 10px 14px;
+	font-family: var(--font-display);
+	font-size: clamp(1.75rem, 5.2vw, 4.5rem);
+	font-weight: 340;
 	line-height: 1;
-	letter-spacing: -0.045em;
-	background: linear-gradient(currentColor, currentColor) 0 100% / 100% max(1px, 0.03em) no-repeat;
-	transition: background-size 0.6s var(--ease-out);
-}
-
-.footer-mail:hover {
-	background-size: 0 max(1px, 0.03em);
-	background-position: 100% 100%;
+	letter-spacing: -0.035em;
+	overflow-wrap: anywhere;
 }
 
 .footer-base {
+	grid-column: 1 / -1;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
 	gap: 12px 28px;
-	padding-top: 18px;
-	border-top: 1px solid currentColor;
+	margin-top: clamp(40px, 6vw, 88px);
+	padding-top: 16px;
+	border-top: 1px solid var(--line);
 }
 
 .footer-base ul {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px 22px;
+	gap: 6px 4px;
+	margin-right: -8px;
 }
 
-.footer-base a:hover {
-	text-decoration: underline;
-	text-underline-offset: 4px;
+.footer-base a {
+	display: block;
+	padding: 4px 8px;
 }
 
-.footer .label {
-	color: inherit;
+/* ── The cut ────────────────────────────────────────────────────────────────
+   A headline marked `data-cut` is laid out once as tone and once more as ink,
+   and the ink is sliced into strips on a slant. Draw the pointer across and
+   the strips slip, and the tone shows where they were. */
+
+.cut {
+	position: relative;
+	touch-action: pan-y;
 }
 
-.footer:not(.blend) {
-	color: var(--fg);
+.cut-base {
+	display: block;
 }
 
-/* ── Arrivals ───────────────────────────────────────────────────────────── */
-
-html.js [data-reveal] {
-	opacity: 0;
+/* At rest there is one piece of ink and nothing else: the strips only exist while they move. */
+.cut:not(.is-loose) .cut-strip {
+	visibility: hidden;
 }
 
-html.js [data-reveal="words"] {
-	opacity: 1;
+.cut.is-loose .cut-base {
+	color: transparent;
+	background-image: radial-gradient(circle, var(--fg) 31%, transparent 37%);
+	background-size: max(4px, 0.036em) max(4px, 0.036em);
+	-webkit-background-clip: text;
+	background-clip: text;
 }
 
-/* The mask is wider than the word: negative tracking pulls the last glyph past the
-   advance box, and italics lean out of it on both sides. Margins give the room back. */
-.word {
-	display: inline-block;
-	overflow: hidden;
-	vertical-align: top;
-	padding: 0.06em 0.2em 0.14em;
-	margin: -0.06em -0.2em -0.14em;
-}
-
-.word > span {
-	display: inline-block;
+.cut-strip {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	-webkit-user-select: none;
+	user-select: none;
 	will-change: transform;
 }
 
-html.js [data-reveal="words"]:not(.is-split) {
+/* ── Arrivals: a short settle, once ─────────────────────────────────────── */
+
+html.js [data-reveal] {
+	opacity: 0;
+	translate: 0 10px;
+	transition:
+		opacity 0.7s var(--ease-out) var(--delay, 0s),
+		translate 0.9s var(--ease-out) var(--delay, 0s);
+}
+
+html.js [data-reveal].is-in {
+	opacity: 1;
+	translate: 0 0;
+}
+
+html.js [data-cut]:not(.is-cut) {
 	visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
 	html.js [data-reveal] {
 		opacity: 1;
+		translate: none;
+	}
+
+	html.js [data-cut]:not(.is-cut) {
+		visibility: visible;
 	}
 
 	*,
@@ -835,76 +760,106 @@ html.js [data-reveal="words"]:not(.is-split) {
 	}
 }
 
-/* ── Between pages: the sheet is sheared away ───────────────────────────── */
+/* ── Between pages: the next one is wiped on through the screen ─────────── */
 
-@keyframes shear-in {
+@keyframes hold {
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes wipe {
 	from {
-		clip-path: polygon(-45% 0, -45% 0, -90% 100%, -90% 100%);
+		--p: 0;
 	}
 	to {
-		clip-path: polygon(-45% 0, 190% 0, 145% 100%, -90% 100%);
+		--p: 1;
 	}
 }
 
-@keyframes shear-in-back {
+@keyframes bloom {
 	from {
-		clip-path: polygon(190% 0, 190% 0, 145% 100%, 145% 100%);
+		--dot: 0px;
 	}
 	to {
-		clip-path: polygon(-45% 0, 190% 0, 145% 100%, -90% 100%);
-	}
-}
-
-@keyframes shear-out {
-	to {
-		transform: translate3d(3vw, 0, 0);
-		filter: brightness(0.82);
-	}
-}
-
-@keyframes shear-out-back {
-	to {
-		transform: translate3d(-3vw, 0, 0);
-		filter: brightness(0.82);
-	}
-}
-
-@keyframes iris {
-	from {
-		clip-path: circle(0 at var(--iris-x, 50%) var(--iris-y, 0%));
-	}
-	to {
-		clip-path: circle(150vmax at var(--iris-x, 50%) var(--iris-y, 0%));
+		--dot: 12px;
 	}
 }
 
 @media (prefers-reduced-motion: no-preference) {
 	html::view-transition-old(root) {
-		animation: shear-out 0.8s var(--ease-in-out) both;
+		animation: hold 0.7s both;
 		mix-blend-mode: normal;
 	}
 
 	html::view-transition-new(root) {
-		animation: shear-in 0.8s var(--ease-in-out) both;
+		--tone: 2;
+		--r: calc(240px * var(--tone));
+		--x: calc(var(--p) * (100% + var(--r)) - var(--r) + 6px * var(--tone));
+		animation: wipe 0.7s var(--ease-in-out) both;
 		mix-blend-mode: normal;
+		-webkit-mask-image: linear-gradient(90deg, #000 var(--x), transparent var(--x)),
+			url("../assets/tone-ramp.svg");
+		mask-image: linear-gradient(90deg, #000 var(--x), transparent var(--x)),
+			url("../assets/tone-ramp.svg");
+		-webkit-mask-size:
+			100% 100%,
+			var(--r) calc(8px * var(--tone));
+		mask-size:
+			100% 100%,
+			var(--r) calc(8px * var(--tone));
+		-webkit-mask-repeat: no-repeat, repeat-y;
+		mask-repeat: no-repeat, repeat-y;
+		-webkit-mask-position:
+			0 0,
+			calc(var(--p) * 100% + (2 * var(--p) - 1) * var(--r)) 0;
+		mask-position:
+			0 0,
+			calc(var(--p) * 100% + (2 * var(--p) - 1) * var(--r)) 0;
 	}
 
-	html[data-astro-transition="back"]::view-transition-old(root) {
-		animation-name: shear-out-back;
-	}
-
+	/* Going back, it comes from the other side. */
 	html[data-astro-transition="back"]::view-transition-new(root) {
-		animation-name: shear-in-back;
+		-webkit-mask-image: linear-gradient(270deg, #000 var(--x), transparent var(--x)),
+			url("../assets/tone-ramp-back.svg");
+		mask-image: linear-gradient(270deg, #000 var(--x), transparent var(--x)),
+			url("../assets/tone-ramp-back.svg");
+		-webkit-mask-position:
+			0 0,
+			calc(100% - var(--p) * 100% - (2 * var(--p) - 1) * var(--r)) 0;
+		mask-position:
+			0 0,
+			calc(100% - var(--p) * 100% - (2 * var(--p) - 1) * var(--r)) 0;
 	}
 
-	/* Switching theme: the new paper opens out of the toggle, as a circle. */
-	html[data-switching]::view-transition-old(root) {
-		animation: none;
-	}
-
+	/* Switching theme: the other paper comes up through the dots, everywhere at once. */
 	html[data-switching]::view-transition-new(root) {
-		animation: iris 0.9s var(--ease-in-out) both;
+		animation: bloom 0.75s cubic-bezier(0.5, 0, 0.75, 0.4) both;
+		-webkit-mask-image:
+			radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + 0.75px)),
+			radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + 0.75px));
+		mask-image:
+			radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + 0.75px)),
+			radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + 0.75px));
+		-webkit-mask-size: 16px 16px;
+		mask-size: 16px 16px;
+		-webkit-mask-repeat: repeat;
+		mask-repeat: repeat;
+		-webkit-mask-position:
+			0 0,
+			8px 8px;
+		mask-position:
+			0 0,
+			8px 8px;
 	}
+}
+
+::view-transition,
+::view-transition-group(*),
+::view-transition-image-pair(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+	pointer-events: none;
 }
 
 ::view-transition-group(nav) {

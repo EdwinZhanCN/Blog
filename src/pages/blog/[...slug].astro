@@ -7,7 +7,6 @@ import {
 	getPostGroupName,
 	getPostHref,
 	getPublishedPosts,
-	seedFor,
 	sortPostsByOrder,
 	splitTitle,
 } from "../../utils/blog";
@@ -38,7 +37,6 @@ const neighbour = (offset: number) => {
 			href: getPostHref(entry),
 			title: splitTitle(entry.data.title).main,
 			n: index + offset + 1,
-			seed: seedFor(entry.id.toLowerCase()),
 		}
 	);
 };
@@ -54,8 +52,6 @@ const neighbour = (offset: number) => {
 	previous={neighbour(-1)}
 	next={neighbour(1)}
 	readingTime={estimateReadingTime(post.body ?? "")}
-	seed={seedFor(post.id.toLowerCase())}
-	slug={post.id.toLowerCase()}
 >
 	<Content />
 </Post>

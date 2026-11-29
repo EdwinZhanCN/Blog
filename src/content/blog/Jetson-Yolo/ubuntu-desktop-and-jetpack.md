@@ -16,7 +16,7 @@ This chapter is about verifying the machine before doing anything more ambitious
 
 ## Linux Command Line
 
-If you are still new to Ubuntu CLI usage, start with [Basic Commands](/blog/jetson-yolo/basic-commands/). You do not need to be a shell expert, but you do need to be comfortable moving around the filesystem and installing packages from the terminal.
+If you are still new to Ubuntu CLI usage, start with [Basic Commands](./basic-commands.md). You do not need to be a shell expert, but you do need to be comfortable moving around the filesystem and installing packages from the terminal.
 
 ## Check the Desktop Environment
 

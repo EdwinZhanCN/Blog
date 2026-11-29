@@ -7,7 +7,7 @@ import { formatDate, splitTitle } from "../utils/blog";
 import Base from "./Base.astro";
 
 type Heading = { depth: number; slug: string; text: string };
-type Neighbour = { href: string; title: string; n: number; seed: number };
+type Neighbour = { href: string; title: string; n: number };
 
 interface Props {
 	title: string;
@@ -25,8 +25,6 @@ interface Props {
 	previous?: Neighbour;
 	next?: Neighbour;
 	readingTime: string;
-	seed: number;
-	slug: string;
 }
 
 const {
@@ -45,8 +43,6 @@ const {
 	previous,
 	next,
 	readingTime,
-	seed,
-	slug,
 } = Astro.props;
 
 const { main } = splitTitle(title);
@@ -56,90 +52,77 @@ const toc = headings
 	.map((heading) => ({ ...heading, depth: heading.depth - top + 2 }));
 const state = status ? STATUS[status] : undefined;
 const revised = updatedDate && updatedDate.valueOf() !== pubDate.valueOf() ? updatedDate : undefined;
-// A real image wins; an unfilled template placeholder doesn't count as one.
+// An unfilled template placeholder doesn't count as a picture.
 const picture = heroImage && !/blog-placeholder/.test(heroImage.src) ? heroImage : undefined;
 const pad = (value: number) => String(value).padStart(2, "0");
+const prose = lang ?? "zh-Hans";
 ---
 
 <Base title={main} description={description || main} type="article">
 	<div class="progress" data-progress aria-hidden="true"></div>
 
 	<article class="post page">
-		<header class="post-head wrap">
-			<nav class="crumbs label" aria-label="Breadcrumb">
-				<a href="/blog/">Writing</a>
+		<header class="page-head wrap">
+			<nav class="crumbs note" aria-label="Breadcrumb">
+				<a class="inked" href="/blog/">Writing</a>
 				<span aria-hidden="true">/</span>
-				<a href={groupHref}>{groupName}</a>
-				<span class="crumbs-n">{pad(position)} of {pad(total)}</span>
+				<a class="inked" href={groupHref}>{groupName}</a>
+				<span class="crumbs-n num">{pad(position)} / {pad(total)}</span>
 			</nav>
 
-			<div class="post-head-grid">
-				<div class="post-head-text">
-					<h1 class="post-title" data-reveal="words">{main}</h1>
-					{description && <p class="post-desc" lang={lang ?? "zh-Hans"} data-reveal data-delay="0.35">{description}</p>}
-					<dl class="post-meta label" data-reveal data-delay="0.5">
-						<div>
-							<dt>Published</dt>
-							<dd><time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time></dd>
-						</div>
-						{
-							revised && (
-								<div>
-									<dt>Revised</dt>
-									<dd><time datetime={revised.toISOString()}>{formatDate(revised)}</time></dd>
-								</div>
-							)
-						}
-						<div>
-							<dt>Reading</dt>
-							<dd>{readingTime.replace(" read", "")}</dd>
-						</div>
-						{
-							state && (
-								<div>
-									<dt>State</dt>
-									<dd>{state.label}</dd>
-								</div>
-							)
-						}
-					</dl>
-				</div>
+			<h1 class="post-title" lang={prose}>{main}</h1>
 
-				<figure class="post-cover" data-reveal data-delay="0.2">
-					<div class="sheet">
-						{
-							picture ? (
-								<Image src={picture} alt="" width={720} />
-							) : (
-								<canvas data-cover={seed} aria-hidden="true" />
-							)
-						}
+			<div class="page-sub">
+				{description && <p class="post-desc" lang={prose}>{description}</p>}
+
+				<dl class="meta">
+					<div>
+						<dt class="note">Published</dt>
+						<dd class="num"><time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time></dd>
 					</div>
-					{!picture && <figcaption class="label">Seed {String(seed).padStart(5, "0")} · grown from this note’s name</figcaption>}
-				</figure>
+					{
+						revised && (
+							<div>
+								<dt class="note">Revised</dt>
+								<dd class="num"><time datetime={revised.toISOString()}>{formatDate(revised)}</time></dd>
+							</div>
+						)
+					}
+					<div>
+						<dt class="note">Reading</dt>
+						<dd class="num">{readingTime.replace(" read", "")}</dd>
+					</div>
+					{
+						state && (
+							<div>
+								<dt class="note">State</dt>
+								<dd class="num">{state.label}</dd>
+							</div>
+						)
+					}
+				</dl>
+
+				{state && status !== "inked" && <p class="post-state">{state.note}</p>}
 			</div>
 
 			{
-				state && status !== "inked" && (
-					<p class="post-state">
-						<span class="label">{state.label}</span>
-						{state.note}
-					</p>
+				picture && (
+					<figure class="post-picture">
+						<Image src={picture} alt="" width={1320} />
+					</figure>
 				)
 			}
 		</header>
 
-		<div class="post-body wrap">
-			<div class="prose" data-prose lang={lang ?? "zh-Hans"}>
-				<slot />
-				<p class="end" lang="en"><span class="seal" aria-hidden="true"></span>End of note</p>
-			</div>
+		<div class="part post-body wrap">
+			<div class="rule" aria-hidden="true"></div>
 
 			{
 				toc.length > 1 && (
-					<aside class="toc" data-toc lang={lang ?? "zh-Hans"}>
-						<p class="label" lang="en">Contents</p>
-						<ol>
+					<aside class="part-label toc" data-toc lang={prose}>
+						<p class="note" lang="en">Contents</p>
+						<ol class="taped">
+							<li class="tape" role="presentation" />
 							{toc.map((heading) => (
 								<li data-level={heading.depth}>
 									<a href={`#${heading.slug}`}>{heading.text}</a>
@@ -149,31 +132,36 @@ const pad = (value: number) => String(value).padStart(2, "0");
 					</aside>
 				)
 			}
+
+			<div class="part-body prose" data-prose lang={prose}>
+				<slot />
+				<p class="end" lang="en"><span class="mark" aria-hidden="true"></span>End of note</p>
+			</div>
 		</div>
 
 		<nav class="post-nav wrap" aria-label={`More in ${groupName}`}>
 			{
 				previous ? (
-					<a class="post-nav-link" href={previous.href} data-peek={previous.seed}>
-						<span class="label">← {pad(previous.n)} · Previous</span>
-						<span class="post-nav-title">{previous.title}</span>
+					<a class="post-nav-link inked" href={previous.href}>
+						<span class="note">← Previous · <span class="num">{pad(previous.n)}</span></span>
+						<span class="post-nav-title" lang={prose}>{previous.title}</span>
 					</a>
 				) : (
-					<a class="post-nav-link" href={groupHref}>
-						<span class="label">← Series</span>
+					<a class="post-nav-link inked" href={groupHref}>
+						<span class="note">← Series</span>
 						<span class="post-nav-title">{groupName}</span>
 					</a>
 				)
 			}
 			{
 				next ? (
-					<a class="post-nav-link is-next" href={next.href} data-peek={next.seed}>
-						<span class="label">Next · {pad(next.n)} →</span>
-						<span class="post-nav-title">{next.title}</span>
+					<a class="post-nav-link is-next inked" href={next.href}>
+						<span class="note">Next · <span class="num">{pad(next.n)}</span> →</span>
+						<span class="post-nav-title" lang={prose}>{next.title}</span>
 					</a>
 				) : (
-					<a class="post-nav-link is-next" href="/blog/">
-						<span class="label">All writing →</span>
+					<a class="post-nav-link is-next inked" href="/blog/">
+						<span class="note">All writing →</span>
 						<span class="post-nav-title">Back to the index</span>
 					</a>
 				)
@@ -183,167 +171,94 @@ const pad = (value: number) => String(value).padStart(2, "0");
 </Base>
 
 <style>
+	/* Across the top, under the nav: ink as far as has been read, dots ahead of it. */
 	.progress {
+		--tone: 0.5;
 		position: fixed;
-		top: 0;
+		top: var(--nav-h);
 		left: 0;
 		right: 0;
-		z-index: 60;
-		height: 2px;
+		z-index: 49;
+		height: 4px;
 		background: var(--fg);
-		transform: scaleX(0);
-		transform-origin: 0 50%;
-	}
-
-	.crumbs {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 10px;
-		padding-bottom: clamp(28px, 4vw, 48px);
-	}
-
-	.crumbs a:hover {
-		color: var(--fg);
 	}
 
 	.crumbs-n {
 		margin-left: auto;
 	}
 
-	.post-head-grid {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) clamp(220px, 26vw, 400px);
-		align-items: end;
-		gap: clamp(28px, 5vw, 80px);
-		padding-bottom: clamp(36px, 5vw, 64px);
-		border-bottom: 1px solid var(--line-strong);
-	}
-
 	.post-title {
-		max-width: 16em;
-		font-size: clamp(2.25rem, 5.6vw, 5.25rem);
-		font-weight: 600;
-		line-height: 0.98;
-		letter-spacing: -0.045em;
-		text-wrap: balance;
+		max-width: 18em;
+		font-family: var(--font-display);
+		font-size: clamp(2.125rem, 5.2vw, 4.5rem);
+		font-weight: 380;
+		line-height: 1.06;
+		letter-spacing: -0.028em;
+		text-wrap: pretty;
 	}
 
 	.post-desc {
-		max-width: 34em;
-		margin-top: clamp(18px, 2.4vw, 32px);
-		font-family: var(--font-serif);
-		font-size: clamp(1.125rem, 1.7vw, 1.375rem);
-		line-height: 1.6;
+		max-width: 38em;
+		font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+		line-height: 1.65;
 		letter-spacing: 0;
 		color: var(--fg-2);
 		text-autospace: normal;
 	}
 
-	.post-meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 18px 40px;
-		margin-top: clamp(28px, 4vw, 52px);
-	}
-
-	.post-meta dt {
-		color: var(--fg-3);
-	}
-
-	.post-meta dd {
-		margin-top: 6px;
-		color: var(--fg);
-	}
-
-	.post-cover .sheet {
-		aspect-ratio: 1;
-	}
-
-	.post-cover :global(img) {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-
-	.post-cover figcaption {
-		margin-top: 10px;
-		color: var(--fg-3);
-	}
-
 	.post-state {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 8px 16px;
-		padding-block: 18px;
-		border-bottom: 1px solid var(--line);
-		font-family: var(--font-serif);
+		font-family: var(--font-display);
 		font-size: 1.125rem;
 		font-style: italic;
 		color: var(--fg-2);
 	}
 
-	.post-state .label {
-		padding: 4px 9px 3px;
-		border-radius: 980px;
-		box-shadow: inset 0 0 0 1px var(--line-strong);
-		font-style: normal;
+	.post-picture :global(img) {
+		width: 100%;
+		height: auto;
 	}
 
+	/* The note starts where every body on the site starts; its contents stand in the margin. */
 	.post-body {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 46rem) minmax(0, 1fr);
-		padding-top: clamp(40px, 6vw, 88px);
+		margin-top: clamp(36px, 5vw, 64px);
 	}
 
 	.post-body .prose {
-		grid-column: 2;
-		min-width: 0;
+		max-width: 46rem;
 	}
 
+	/* It hangs a little into the gutter, so the words line up with the page and the tape overhangs them. */
 	.toc {
-		grid-column: 3;
-		grid-row: 1;
-		position: sticky;
-		top: 104px;
-		align-self: start;
-		justify-self: end;
-		width: min(100%, 15rem);
-		max-height: calc(100svh - 150px);
-		padding-left: 24px;
+		gap: 0;
+		justify-items: stretch;
+		max-height: calc(100svh - var(--nav-h) - 48px);
+		margin-left: -9px;
 		overflow-y: auto;
 		scrollbar-width: none;
 	}
 
+	.toc > .note {
+		padding-left: 9px;
+	}
+
 	.toc ol {
-		margin-top: 16px;
-		border-left: 1px solid var(--line);
+		margin-top: 10px;
 	}
 
 	.toc li a {
 		display: block;
-		margin-left: -1px;
-		padding: 5px 0 5px 14px;
-		border-left: 1px solid transparent;
+		padding: 5px 9px;
 		font-size: 0.8125rem;
 		line-height: 1.4;
-		color: var(--fg-3);
-		transition:
-			color 0.3s,
-			border-color 0.3s;
+		color: var(--fg-2);
 	}
 
 	.toc li[data-level="3"] a {
-		padding-left: 26px;
+		padding-left: 21px;
 	}
 
-	.toc li a:hover {
-		color: var(--fg);
-	}
-
+	.toc li a:hover,
 	.toc li a[aria-current] {
-		border-left-color: var(--fg);
 		color: var(--fg);
 	}
 
@@ -351,61 +266,42 @@ const pad = (value: number) => String(value).padStart(2, "0");
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		margin-top: clamp(72px, 10vw, 144px);
-		border-top: 1px solid var(--line-strong);
 	}
 
 	.post-nav-link {
 		display: grid;
 		align-content: start;
-		gap: 14px;
-		padding: clamp(22px, 3vw, 40px) clamp(16px, 2vw, 32px) clamp(28px, 4vw, 56px) 0;
-		transition: opacity 0.4s;
+		gap: 12px;
+		padding: clamp(20px, 2.6vw, 32px) clamp(16px, 2vw, 28px) clamp(26px, 3.4vw, 44px);
+		border-top: 1px solid var(--line-strong);
 	}
 
 	.post-nav-link.is-next {
-		padding-left: clamp(16px, 2vw, 32px);
-		padding-right: 0;
 		border-left: 1px solid var(--line);
 		text-align: right;
 	}
 
 	.post-nav-title {
-		font-size: clamp(1.25rem, 2.6vw, 2.25rem);
-		font-weight: 600;
-		line-height: 1.08;
-		letter-spacing: -0.035em;
+		font-family: var(--font-display);
+		font-size: clamp(1.25rem, 2.4vw, 2rem);
+		line-height: 1.16;
+		letter-spacing: -0.02em;
 		text-wrap: balance;
 	}
 
-	.post-nav:hover .post-nav-link:not(:hover) {
-		opacity: 0.35;
-	}
-
-	@media (max-width: 1180px) {
+	@media (max-width: 860px) {
 		.toc {
 			display: none;
 		}
 	}
 
 	@media (max-width: 760px) {
-		.post-head-grid {
-			grid-template-columns: 1fr;
-			align-items: start;
-		}
-
-		.post-cover {
-			order: -1;
-			width: min(62%, 280px);
-		}
-
 		.post-nav {
 			grid-template-columns: 1fr;
 		}
 
 		.post-nav-link.is-next {
-			padding-left: 0;
 			border-left: 0;
-			border-top: 1px solid var(--line);
 			text-align: left;
 		}
 	}

@@ -11,6 +11,7 @@ export type BlogGroup = {
 
 const collator = new Intl.Collator("en", { sensitivity: "base" });
 const groupLabelOverrides: Record<string, string> = {
+	"iree-inference": "IREE Inference",
 	"jetson-yolo": "Jetson YOLO",
 	lumen: "Lumen",
 	lumnn: "LumNN",
@@ -147,16 +148,4 @@ export function formatDate(date: Date) {
 	const day = String(date.getUTCDate()).padStart(2, "0");
 
 	return `${year}.${month}.${day}`;
-}
-
-/** Stable FNV-1a hash: the seed a post's painting is grown from. */
-export function seedFor(value: string) {
-	let hash = 0x811c9dc5;
-
-	for (let index = 0; index < value.length; index += 1) {
-		hash ^= value.charCodeAt(index);
-		hash = Math.imul(hash, 0x01000193);
-	}
-
-	return ((hash >>> 0) % 99991) + 1;
 }

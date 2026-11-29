@@ -5,7 +5,6 @@ import Base from "../layouts/Base.astro";
 const bio = [
 	{ term: "Name", detail: AUTHOR.fullName },
 	{ term: "Studying", detail: "Computer Science, RPI" },
-	{ term: "Programming", detail: "Five years, so far" },
 	{ term: "Drawn to", detail: "Computer science, cognitive science, art" },
 ];
 
@@ -15,48 +14,43 @@ const interests = [
 	"ReAct agents with memory systems.",
 ];
 
-const colophon = [
-	{ term: "Type", detail: "Inter · Newsreader · JetBrains Mono" },
-	{ term: "Built with", detail: "Astro · Motion · one WebGL fragment shader" },
-	{ term: "Paintings", detail: "A new seed on every visit to the home page. One for each note and series, from its name." },
-];
-
 const stack = ["Go", "Python", "TypeScript", "Swift", "Rust", "React", "PyTorch", "FastAPI", "Docker", "Node.js", "WebAssembly"];
 ---
 
 <Base title="About" description={`About ${AUTHOR.name} and the notes collected on this site.`}>
 	<div class="page wrap">
 		<header class="page-head">
-			<p class="label" data-reveal>About</p>
-			<h1 class="page-title" data-reveal="words">Hi.</h1>
-			<p class="page-lede" data-reveal data-delay="0.3">I’m Zihao. Edwin, in English.</p>
+			<p class="note" data-reveal>About</p>
+			<h1 class="display" data-cut>Hi.</h1>
 		</header>
 
-		<section class="split block" aria-labelledby="bio">
-			<h2 class="label split-label" id="bio">Bio</h2>
-			<dl class="split-body ledger">
+		<section class="part" aria-labelledby="bio">
+			<div class="rule" aria-hidden="true"></div>
+			<div class="part-label"><h2 class="section-title" id="bio">Bio</h2></div>
+			<dl class="part-body ledger">
 				{
 					bio.map((row) => (
-						<div data-reveal>
-							<dt class="label">{row.term}</dt>
+						<div>
+							<dt class="note">{row.term}</dt>
 							<dd>{row.detail}</dd>
 						</div>
 					))
 				}
-				<div data-reveal>
-					<dt class="label">Write to me</dt>
-					<dd><a class="arrow-link" href={`mailto:${AUTHOR.email}`}>{AUTHOR.email}</a></dd>
+				<div>
+					<dt class="note">Write to me</dt>
+					<dd><a class="inked" href={`mailto:${AUTHOR.email}`}>{AUTHOR.email}</a></dd>
 				</div>
 			</dl>
 		</section>
 
-		<section class="split block" aria-labelledby="interests">
-			<h2 class="label split-label" id="interests">Current interests</h2>
-			<ol class="split-body interests">
+		<section class="part" aria-labelledby="interests">
+			<div class="rule" aria-hidden="true"></div>
+			<div class="part-label"><h2 class="section-title" id="interests">Current interests</h2></div>
+			<ol class="part-body interests">
 				{
 					interests.map((item, index) => (
-						<li data-reveal>
-							<span class="label">{String(index + 1).padStart(2, "0")}</span>
+						<li>
+							<span class="num">{String(index + 1).padStart(2, "0")}</span>
 							{item}
 						</li>
 					))
@@ -64,60 +58,23 @@ const stack = ["Go", "Python", "TypeScript", "Swift", "Rust", "React", "PyTorch"
 			</ol>
 		</section>
 
-		<section class="split block" aria-labelledby="how">
-			<h2 class="label split-label" id="how">How I write</h2>
-			<div class="split-body essay">
-				<p data-scrub>
-					The posts are intentionally close to the projects. Most notes are written locally in Obsidian and
-					published here with Astro. Some are sketches. Some belong to projects I shelved. They stay.
-				</p>
-			</div>
-		</section>
-	</div>
-
-	<section class="marquee" aria-label={`Works with ${stack.join(", ")}`}>
-		<div class="marquee-track" aria-hidden="true">
-			{
-				[0, 1].map(() => (
-					<div class="marquee-run">
-						{stack.map((name, index) => (
-							<span class:list={{ serif: index % 3 === 1 }}>{name}</span>
-						))}
-					</div>
-				))
-			}
-		</div>
-	</section>
-
-	<div class="wrap">
-		<section class="split block" aria-labelledby="site">
-			<h2 class="label split-label" id="site">This site</h2>
-			<dl class="split-body ledger is-quiet">
-				{
-					colophon.map((row) => (
-						<div data-reveal>
-							<dt class="label">{row.term}</dt>
-							<dd>{row.detail}</dd>
-						</div>
-					))
-				}
-			</dl>
+		<section class="part" aria-labelledby="stack">
+			<div class="rule" aria-hidden="true"></div>
+			<div class="part-label"><h2 class="section-title" id="stack">Works with</h2></div>
+			<ul class="part-body stack">
+				{stack.map((name) => <li>{name}</li>)}
+			</ul>
 		</section>
 	</div>
 </Base>
 
 <style>
-	.block {
-		padding-block: clamp(40px, 6vw, 88px);
-		border-top: 1px solid var(--line-strong);
-	}
-
 	.ledger > div {
 		display: grid;
 		grid-template-columns: minmax(7rem, 1fr) minmax(0, 3fr);
 		align-items: baseline;
 		gap: 16px;
-		padding-block: 16px;
+		padding-block: 14px;
 		border-bottom: 1px solid var(--line);
 	}
 
@@ -126,30 +83,27 @@ const stack = ["Go", "Python", "TypeScript", "Swift", "Rust", "React", "PyTorch"
 	}
 
 	.ledger dd {
-		font-size: clamp(1.25rem, 2.2vw, 1.75rem);
-		font-weight: 600;
-		line-height: 1.15;
-		letter-spacing: -0.03em;
+		font-family: var(--font-display);
+		font-size: clamp(1.25rem, 2vw, 1.625rem);
+		line-height: 1.2;
+		letter-spacing: -0.018em;
 	}
 
-	.ledger.is-quiet dd {
-		font-size: 1.0625rem;
-		font-weight: 400;
-		line-height: 1.4;
-		letter-spacing: -0.015em;
-		color: var(--fg-2);
-		text-wrap: balance;
+	.ledger a {
+		margin: -2px -6px;
+		padding: 2px 6px;
 	}
 
 	.interests li {
 		display: grid;
 		grid-template-columns: 3rem minmax(0, 1fr);
 		align-items: baseline;
-		max-width: 24em;
-		font-size: clamp(1.5rem, 3.2vw, 2.75rem);
-		font-weight: 600;
-		line-height: 1.08;
-		letter-spacing: -0.04em;
+		max-width: 26em;
+		font-family: var(--font-display);
+		font-size: clamp(1.5rem, 2.9vw, 2.375rem);
+		font-weight: 340;
+		line-height: 1.12;
+		letter-spacing: -0.028em;
 		text-wrap: balance;
 	}
 
@@ -157,67 +111,19 @@ const stack = ["Go", "Python", "TypeScript", "Swift", "Rust", "React", "PyTorch"
 		margin-top: 0.7em;
 	}
 
-	.essay p {
-		max-width: 22em;
-		font-size: clamp(1.5rem, 3.2vw, 2.75rem);
-		font-weight: 600;
-		line-height: 1.1;
-		letter-spacing: -0.04em;
+	.interests .num {
+		color: var(--fg-2);
 	}
 
-	/* ── Stack: a line of type passing by ───────────────────────────────── */
-
-	.marquee {
-		overflow: hidden;
-		padding-block: clamp(28px, 4vw, 56px);
-		border-top: 1px solid var(--line-strong);
-		-webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-		mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-	}
-
-	.marquee-track {
+	.stack {
 		display: flex;
-		width: max-content;
-		animation: pass 46s linear infinite;
+		flex-wrap: wrap;
+		gap: 8px;
 	}
 
-	.marquee-run {
-		display: flex;
-		align-items: baseline;
-	}
-
-	.marquee-run span {
-		display: inline-flex;
-		align-items: center;
-		font-size: clamp(2.5rem, 7vw, 6.5rem);
-		font-weight: 600;
-		line-height: 1;
-		letter-spacing: -0.05em;
-		white-space: nowrap;
-	}
-
-	.marquee-run span.serif {
-		font-weight: 400;
-		letter-spacing: -0.04em;
-	}
-
-	.marquee-run span::after {
-		content: "";
-		width: 0.14em;
-		height: 0.14em;
-		margin-inline: 0.42em;
-		background: var(--fg);
-	}
-
-	@keyframes pass {
-		to {
-			transform: translate3d(-50%, 0, 0);
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.marquee-track {
-			animation: none;
-		}
+	.stack li {
+		padding: 6px 12px;
+		box-shadow: inset 0 0 0 1px var(--line-strong);
+		font-size: 0.875rem;
 	}
 </style>

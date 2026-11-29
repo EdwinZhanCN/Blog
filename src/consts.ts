@@ -15,6 +15,18 @@ export const NAV = [
 	{ href: "/resources/", label: "Resources" },
 ] as const;
 
+/**
+ * What is being built: the "Building" list on the front page.
+ * Add a line and it appears there. `href` is where it lives (a GitHub repository, say);
+ * until one is filled in, the row shows the name without being a link.
+ */
+export const BUILDING: { name: string; href: string }[] = [
+  { name: "ICAP Agent",  href: "https://icap.edwinzhan.space"},
+  { name: "Lumilio Photos", href: "https://docs.lumilio.org/zh-cn/" },
+  { name: "Lumi", href: "https://lumi.lumilio.org" },
+  { name: "LumilioCL", href: "https://launcher.lumilio.org" },
+];
+
 export const SOCIALS = [
 	{ href: "https://github.com/EdwinZhanCN", label: "GitHub" },
 	{ href: "https://space.bilibili.com/592046389", label: "Bilibili" },

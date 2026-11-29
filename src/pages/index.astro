@@ -1,349 +1,291 @@
 ---
 import { getCollection } from "astro:content";
 import PostRow from "../components/PostRow.astro";
-import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
+import { BUILDING, SITE_DESCRIPTION, SITE_TITLE, STATUS } from "../consts";
 import Base from "../layouts/Base.astro";
 import {
+	formatDate,
+	formatGroupName,
 	getGroupHref,
+	getPostDate,
 	getPostGroupName,
 	getPostHref,
 	getPublishedPosts,
 	groupPosts,
-	seedFor,
 	sortPostsByDate,
 	splitTitle,
 } from "../utils/blog";
+import { estimateReadingTime } from "../utils/readingTime";
 
 const posts = sortPostsByDate(getPublishedPosts(await getCollection("blog")));
 const groups = groupPosts(posts);
 // The newest note from each series first, so the front page shows the breadth, then whatever is next.
 const leads = groups.map((group) => posts.find((post) => getPostGroupName(post) === group.name)!);
-const latest = [...leads, ...posts.filter((post) => !leads.includes(post))].slice(0, 6);
-const newest = latest[0];
-// The series hang in two columns, one nearer than the other.
-const columns = [0, 1].map((side) => groups.filter((_, index) => index % 2 === side));
-const DEPTHS = ["0.93", "1.09"];
+const [lead, ...rest] = [...leads, ...posts.filter((post) => !leads.includes(post))].slice(0, 6);
+const leadState = lead?.data.status && lead.data.status !== "inked" ? STATUS[lead.data.status] : undefined;
+const pad = (value: number) => String(value).padStart(2, "0");
+const lastTouched = (group: (typeof groups)[number]) =>
+	new Date(Math.max(...group.posts.map((post) => getPostDate(post).valueOf())));
+const updated = posts[0] && formatDate(new Date(Math.max(...posts.map((post) => getPostDate(post).valueOf()))));
+// How many of a series' notes a cell names before it starts counting instead.
+const NAMED = 3;
+// Where a link leads, said shortly: "github.com".
+const host = (href: string) => new URL(href).hostname.replace(/^www\./, "");
 ---
 
-<Base title={SITE_TITLE} description={SITE_DESCRIPTION} field>
-	<section class="hero" data-hero data-scene="hero">
-		<div class="hero-top wrap blend" data-depth="0.86">
-			<p class="label" data-reveal data-delay="0.9">Notebook of Edwin Zhan</p>
-			<p class="label" data-reveal data-delay="0.9">N° <span data-seed>00000</span></p>
+<Base title={SITE_TITLE} description={SITE_DESCRIPTION}>
+	<section class="hero wrap" data-band-field>
+		<div class="hero-top note" data-reveal data-delay="0.5">
+			<p>{SITE_DESCRIPTION}</p>
+			<p class="num">{pad(posts.length)} notes · {pad(groups.length)} series{updated && ` · ${updated}`}</p>
 		</div>
 
-		<div class="hero-main wrap blend">
-			<h1 class="hero-title" data-reveal="words" data-delay="0.25">
-				At the <br class="br-narrow" />crossroads <br class="br-wide" />of <br class="br-narrow" /><em
-					class="serif">humanity</em
-				> and<br />
-				<span class="hero-tech">technology.</span>
-			</h1>
-			<div class="hero-meta label" data-reveal data-delay="1.6">
-				<button type="button" data-repaint aria-label="Paint this page again from a new seed">
-					Repaint <kbd>R</kbd>
-				</button>
-				<span class="hero-scroll">Scroll</span>
-			</div>
+		<div class="hero-main">
+			<h1 class="display hero-title" data-cut>At the crossroads of humanity and technology.</h1>
 		</div>
+
+		<div class="band" data-band="0.3" aria-hidden="true"></div>
 	</section>
 
-	<section class="section wrap lane" aria-labelledby="now" data-scene="lane">
-		<span class="lane-void" data-void aria-hidden="true"></span>
-		<h2 class="now-label" id="now">
-			<span class="label blend">01 — Now</span><span class="now-dot" aria-hidden="true"></span>
-		</h2>
-		<p class="statement blend" data-scrub>
-			Software for machines that live at home: inference that runs locally, photo libraries that stay
-			yours, agents that remember.
-		</p>
-		<dl class="facts blend">
-			<div data-reveal>
-				<dt class="label">Building</dt>
-				<dd>
-					{
-						groups
-							.filter((group) => ["lumen", "lumilio-photos"].includes(group.slug))
-							.map((group) => <a href={getGroupHref(group.name)}>{group.label}</a>)
-					}
-				</dd>
-			</div>
-			<div data-reveal data-delay="0.08">
-				<dt class="label">Thinking about</dt>
-				<dd>Fast software, distributed systems, memory for agents</dd>
-			</div>
+	<section class="part wrap" aria-labelledby="writing">
+		<div class="rule" aria-hidden="true"></div>
+		<div class="part-label">
+			<h2 class="section-title" id="writing">Writing</h2>
+			<a class="more inked" href="/blog/">All notes →</a>
+		</div>
+		<div class="part-body">
 			{
-				newest && (
-					<div data-reveal data-delay="0.16">
-						<dt class="label">Latest note</dt>
-						<dd>
-							<a href={getPostHref(newest)}>{splitTitle(newest.data.title).main}</a>
-						</dd>
-					</div>
+				lead && (
+					<a class="lead inked" href={getPostHref(lead)}>
+						<span class="lead-top note">
+							<span>Latest</span>
+							<time class="num" datetime={lead.data.pubDate.toISOString()}>
+								{formatDate(lead.data.pubDate)}
+							</time>
+						</span>
+						<span class="lead-title" lang="zh-Hans">
+							{splitTitle(lead.data.title).main}
+						</span>
+						{lead.data.description && (
+							<span class="lead-desc" lang="zh-Hans">
+								{lead.data.description}
+							</span>
+						)}
+						<span class="lead-foot note">
+							<span>{formatGroupName(getPostGroupName(lead))}</span>
+							<span>{estimateReadingTime(lead.body ?? "").replace(" read", "")}</span>
+							{leadState && <span>{leadState.label}</span>}
+							<span class="lead-go" aria-hidden="true">
+								Read →
+							</span>
+						</span>
+					</a>
 				)
 			}
-		</dl>
-	</section>
-
-	<section class="section wrap lane" aria-labelledby="writing" data-scene="lane">
-		<div class="section-head blend">
-			<h2 class="label" id="writing">02 — Writing</h2>
-			<a class="label arrow-link" href="/blog/">All {posts.length} notes <span aria-hidden="true">→</span></a>
-		</div>
-		<div class="rows blend">
-			{latest.map((post, index) => <PostRow post={post} index={index + 1} />)}
+			<div class="rows">
+				{rest.map((post) => <PostRow post={post} />)}
+			</div>
 		</div>
 	</section>
 
-	<section class="section wrap" aria-labelledby="series" data-scene="series">
-		<div class="section-head blend">
-			<h2 class="label" id="series">03 — Series</h2>
-			<p class="label">{String(groups.length).padStart(2, "0")}</p>
+	<section class="part wrap" aria-labelledby="series">
+		<div class="rule" aria-hidden="true"></div>
+		<div class="part-label">
+			<h2 class="section-title" id="series">Series</h2>
 		</div>
-		<div class="hang">
+		<div class="part-body cells">
 			{
-				columns.map((column, side) => (
-					<div class="hang-col" data-depth={DEPTHS[side]}>
-						{column.map((group) => (
-							<a class="tile" href={getGroupHref(group.name)} data-reveal>
-								<div class="sheet">
-									<canvas data-cover={seedFor(group.slug)} data-window aria-hidden="true" />
-								</div>
-								<div class="tile-text blend">
-									<h3 class="tile-name">{group.label}</h3>
-									<p class="tile-count">
-										{String(group.posts.length).padStart(2, "0")} {group.posts.length === 1 ? "note" : "notes"}
-									</p>
-								</div>
-							</a>
-						))}
-					</div>
+				groups.map((group) => (
+					<a class="cell inked" href={getGroupHref(group.name)}>
+						<span class="cell-top num">
+							<span>
+								{pad(group.posts.length)} {group.posts.length === 1 ? "note" : "notes"}
+							</span>
+							<span>{formatDate(lastTouched(group))}</span>
+						</span>
+						<span class="cell-name">{group.label}</span>
+						<span class="cell-notes note" lang="zh-Hans">
+							{group.posts.slice(0, NAMED).map((post, index) => (
+								<span>
+									<span class="num">{pad(index + 1)}</span>
+									{splitTitle(post.data.title).main}
+								</span>
+							))}
+							{group.posts.length > NAMED && (
+								<span lang="en">
+									<span class="num">+{group.posts.length - NAMED}</span>
+									more
+								</span>
+							)}
+						</span>
+					</a>
 				))
+			}
+		</div>
+	</section>
+
+	<section class="part wrap" aria-labelledby="building">
+		<div class="rule" aria-hidden="true"></div>
+		<div class="part-label">
+			<h2 class="section-title" id="building">Building</h2>
+		</div>
+		<div class="part-body rows">
+			{
+				BUILDING.map((project, index) =>
+					project.href ? (
+						<a class="row" href={project.href} target="_blank" rel="noopener noreferrer">
+							<span class="row-date num">{pad(index + 1)}</span>
+							<span class="row-title">{project.name}</span>
+							<span class="row-aside note">{host(project.href)} ↗</span>
+						</a>
+					) : (
+						<div class="row">
+							<span class="row-date num">{pad(index + 1)}</span>
+							<span class="row-title">{project.name}</span>
+							<span class="row-aside note" />
+						</div>
+					),
+				)
 			}
 		</div>
 	</section>
 </Base>
 
 <style>
-	/* ── Hero ───────────────────────────────────────────────────────────── */
+	/* ── Hero: the statement, and a strip of tone under it ───────────────── */
 
 	.hero {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
-		min-height: 100svh;
-		padding-top: calc(var(--nav-top) + var(--nav-h) + 22px);
-		padding-bottom: clamp(20px, 3vw, 36px);
+		padding-top: clamp(36px, 6vw, 88px);
 	}
 
 	.hero-top {
 		display: flex;
+		flex-wrap: wrap;
 		justify-content: space-between;
-		gap: 16px;
+		gap: 6px 24px;
 	}
 
-	.hero-top .label,
-	.hero-meta {
-		color: inherit;
+	.hero-main {
+		container-type: inline-size;
+		margin-top: clamp(18px, 2.6vw, 34px);
 	}
 
+	/* Sized from the column it sits in, so it breaks into the same three lines at every width. */
 	.hero-title {
-		font-size: clamp(2.75rem, 8.6vw, 9.25rem);
-		font-weight: 600;
-		line-height: 0.93;
-		letter-spacing: -0.052em;
+		font-size: clamp(2.75rem, 11.7cqw, 9.25rem);
+		/* room for the descenders of the last line, so the strips are not cut short */
+		padding-bottom: 0.08em;
 	}
 
-	.hero-title em {
-		font-weight: 380;
-		letter-spacing: -0.045em;
-		padding-right: 0.04em;
+	/* A strip of ink that runs out into dots. Where it runs out follows the pointer. */
+	.band {
+		--tone: 2;
+		--p: 0.3;
+		height: clamp(32px, 4.4vw, 64px);
+		margin-top: clamp(22px, 3vw, 40px);
+		background: var(--fg);
 	}
 
-	/* "humanity" is set by hand, "technology" by machine. */
-	.hero-tech {
-		font-family: var(--font-mono);
-		font-weight: 420;
-		font-size: 0.84em;
-		letter-spacing: -0.085em;
+	/* ── The newest note leads; the rest file in under it ────────────────── */
+
+	.lead {
+		display: grid;
+		gap: clamp(12px, 1.4vw, 18px);
+		margin-inline: -14px;
+		padding: 4px 14px clamp(24px, 3vw, 40px);
 	}
 
-	.br-narrow {
-		display: none;
-	}
-
-	@media (max-width: 640px) {
-		.br-narrow {
-			display: inline;
-		}
-
-		.br-wide {
-			display: none;
-		}
-	}
-
-	.hero-meta {
+	.lead-top,
+	.lead-foot {
 		display: flex;
-		align-items: center;
-		justify-content: flex-end;
-		gap: 22px;
-		margin-top: clamp(24px, 3.4vw, 48px);
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 6px 22px;
 	}
 
-	.hero-meta button {
-		text-transform: inherit;
-		letter-spacing: inherit;
+	.lead-title {
+		font-family: var(--font-display);
+		font-size: clamp(1.75rem, 3.4vw, 3rem);
+		font-weight: 360;
+		line-height: 1.12;
+		letter-spacing: -0.028em;
+		text-wrap: pretty;
 	}
 
-	.hero-meta kbd {
-		display: inline-grid;
-		place-items: center;
-		width: 18px;
-		height: 18px;
-		margin-left: 6px;
-		border: 1px solid currentColor;
-		border-radius: 4px;
-		font: inherit;
-		font-size: 0.625rem;
+	.lead-desc {
+		max-width: 44em;
+		font-size: 1rem;
+		line-height: 1.65;
 		letter-spacing: 0;
-	}
-
-	.hero-scroll {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-	}
-
-	.hero-scroll::after {
-		content: "";
-		width: 1px;
-		height: 34px;
-		background: currentColor;
-		transform-origin: top;
-		animation: drip 2.6s var(--ease-in-out) infinite;
-	}
-
-	@keyframes drip {
-		0% {
-			transform: scaleY(0);
-		}
-		55% {
-			transform: scaleY(1);
-			transform-origin: top;
-		}
-		56% {
-			transform-origin: bottom;
-		}
-		100% {
-			transform: scaleY(0);
-			transform-origin: bottom;
-		}
-	}
-
-	@media (max-width: 860px) {
-		.hero-meta button {
-			display: none;
-		}
-	}
-
-	/* ── The lane: text keeps to nine columns, the painting to the other three ── */
-
-	.lane {
-		display: grid;
-		grid-template-columns: repeat(12, minmax(0, 1fr));
-		column-gap: clamp(16px, 2vw, 28px);
-	}
-
-	.lane > * {
-		grid-column: 1 / span 9;
-	}
-
-	/* Marks the middle of the margin, so the painting knows where it is. */
-	.lane > .lane-void {
-		grid-column: 10 / -1;
-		grid-row: 1;
-		height: 0;
-	}
-
-	@media (max-width: 860px) {
-		.lane > * {
-			grid-column: 1 / -1;
-		}
-
-		.lane > .lane-void {
-			display: none;
-		}
-	}
-
-	/* ── Now ────────────────────────────────────────────────────────────── */
-
-	.now-label {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		padding-bottom: 28px;
-		line-height: 1;
-	}
-
-	/* The page's one vermilion mark: this part is current. */
-	.now-dot {
-		width: 7px;
-		height: 7px;
-		border-radius: 50%;
-		background: var(--seal);
-		animation: breathe 3.2s ease-in-out infinite;
-	}
-
-	@keyframes breathe {
-		50% {
-			opacity: 0.35;
-		}
-	}
-
-	.statement {
-		max-width: 22em;
-		font-size: clamp(1.75rem, 4.1vw, 3.75rem);
-		font-weight: 600;
-		line-height: 1.06;
-		letter-spacing: -0.042em;
-	}
-
-	.facts {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 28px clamp(16px, 2vw, 28px);
-		margin-top: clamp(48px, 7vw, 104px);
-	}
-
-	.facts > div {
-		padding-top: 14px;
-		border-top: 1px solid var(--line-strong);
-	}
-
-	.facts dd {
-		margin-top: 10px;
-		font-size: 1.0625rem;
-		line-height: 1.35;
-		letter-spacing: -0.015em;
-		text-wrap: balance;
-	}
-
-	.facts a {
-		background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
-	}
-
-	.facts a:hover {
 		color: var(--fg-2);
 	}
 
-	.facts a + a::before {
-		content: ", ";
+	.lead-go {
+		margin-left: auto;
+		color: var(--fg);
 	}
 
-	@media (max-width: 700px) {
-		.facts {
+	/* ── Series: four cells of one sheet ─────────────────────────────────── */
+
+	.cells {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1px;
+		/* the gaps between cells are the lines between them */
+		background: var(--line-strong);
+		box-shadow: 0 0 0 1px var(--line-strong);
+	}
+
+	.cell {
+		display: grid;
+		grid-template-rows: auto auto 1fr;
+		gap: clamp(14px, 1.8vw, 22px);
+		min-height: clamp(220px, 24vw, 300px);
+		padding: clamp(16px, 1.8vw, 24px);
+	}
+
+	.cell-top {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		color: var(--fg-2);
+	}
+
+	.cell-name {
+		font-family: var(--font-display);
+		font-size: clamp(1.75rem, 3.1vw, 2.75rem);
+		font-weight: 340;
+		line-height: 1.04;
+		letter-spacing: -0.03em;
+	}
+
+	.cell-notes {
+		align-self: end;
+		display: grid;
+		gap: 5px;
+	}
+
+	.cell-notes > span {
+		display: grid;
+		grid-template-columns: 2rem minmax(0, 1fr);
+		align-items: baseline;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.cell-notes .num {
+		font-size: 0.6875rem;
+		color: var(--fg-3);
+	}
+
+	@media (max-width: 620px) {
+		.cells {
 			grid-template-columns: 1fr;
+		}
+
+		.cell {
+			min-height: 0;
 		}
 	}
 </style>

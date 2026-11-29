@@ -46,12 +46,12 @@ In this series, the focus is on:
 
 ## Reading Order
 
-1. [Basic Commands](/blog/jetson-yolo/basic-commands/)
-2. [Ubuntu Desktop and JetPack](/blog/jetson-yolo/ubuntu-desktop-and-jetpack/)
-3. [Downloads Applications](/blog/jetson-yolo/downloads-applications/)
-4. [Setup the Environment Using Anaconda](/blog/jetson-yolo/setup-the-environment-using-anaconda/)
-5. [Code and Run YOLOv8](/blog/jetson-yolo/code-and-run-yolov8/)
-6. [YOLOv8 Segmentation With CSI Camera](/blog/jetson-yolo/yolov8-segmentation-with-csi-camera/)
+1. [Basic Commands](./basic-commands.md)
+2. [Ubuntu Desktop and JetPack](./ubuntu-desktop-and-jetpack.md)
+3. [Downloads Applications](./downloads-applications.md)
+4. [Setup the Environment Using Anaconda](./setup-the-environment-using-anaconda.md)
+5. [Code and Run YOLOv8](./code-and-run-yolov8.md)
+6. [YOLOv8 Segmentation With CSI Camera](./yolov8-segmentation-with-csi-camera.md)
 
 ## Practical Scope
 
