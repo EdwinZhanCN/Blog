@@ -1,5 +1,5 @@
 ---
-title: "@Lumilio-Photos: WAL (Wait-Ahead Logging)"
+title: "@Lumilio-Photos: WAL (Write-Ahead-Logging)"
 description: Lumilio-Photos 用本地 WAL 队列承接上传后的重任务，优先保证任务先落盘、再消费、可恢复。
 pubDate: 2026-05-02
 updatedDate: 2026-05-02
